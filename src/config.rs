@@ -68,7 +68,11 @@ lazy_static::lazy_static! {
     static ref ONLINE: Mutex<HashMap<String, i64>> = Default::default();
     pub static ref PROD_RENDEZVOUS_SERVER: RwLock<String> = RwLock::new("".to_owned());
     pub static ref EXE_RENDEZVOUS_SERVER: RwLock<String> = Default::default();
-    pub static ref APP_NAME: RwLock<String> = RwLock::new("RustDesk".to_owned());
+    // Libellum Remote: nombre de aplicacion propio. De el derivan la ruta de configuracion
+    // (Config::path), el prefijo de URI, la extension asociada y el nombre del servicio, por lo
+    // que se usa una sola palabra: un espacio romperia el esquema de URI y los comandos de
+    // registro. El nombre visible "Libellum Remote" vive en los metadatos del binario.
+    pub static ref APP_NAME: RwLock<String> = RwLock::new("LibellumRemote".to_owned());
     static ref KEY_PAIR: Mutex<Option<KeyPair>> = Default::default();
     static ref USER_DEFAULT_CONFIG: RwLock<(UserDefaultConfig, Instant)> = RwLock::new((UserDefaultConfig::load(), Instant::now()));
     pub static ref NEW_STORED_PEER_CONFIG: Mutex<HashSet<String>> = Default::default();
@@ -113,8 +117,13 @@ const CHARS: &[char] = &[
     'm', 'n', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
 ];
 
-pub const RENDEZVOUS_SERVERS: &[&str] = &["rs-ny.rustdesk.com"];
-pub const RS_PUB_KEY: &str = "OeVuKk5nlHiXp+APNn0Y3pC1Iwpwn44JGqrQCsWqmBw=";
+// Libellum Remote: infraestructura propia. Estas constantes son el ultimo recurso cuando no hay
+// configuracion, y en upstream apuntaban a rs-ny.rustdesk.com con la clave publica de RustDesk, que
+// era el origen del trafico a infraestructura ajena medido en F0. RS_PUB_KEY es ademas el valor por
+// defecto de la clave del servidor (ver get_key en src/common.rs), de modo que el binario queda
+// preconfigurado contra nuestro servidor sin necesidad de ningun archivo acompanante.
+pub const RENDEZVOUS_SERVERS: &[&str] = &["remote.allcomputers.co"];
+pub const RS_PUB_KEY: &str = "IbCpGggCGAOltyRzoRUDT5Lh1Mw8tEQgTwm9oiUpDxg=";
 
 pub const RENDEZVOUS_PORT: i32 = 21116;
 pub const RELAY_PORT: i32 = 21117;
