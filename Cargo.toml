@@ -9,6 +9,9 @@ edition = "2018"
 [features]
 default = []
 webrtc = ["dep:webrtc"]
+# Perfil de distribucion (ADR 0005). Lo reenvia el crate raiz. Su ausencia da el perfil Cliente,
+# que solo recibe soporte; ver `is_incoming_only` en src/config.rs.
+perfil_tecnico = []
 
 [dependencies]
 # new flexi_logger failed on rustc 1.75

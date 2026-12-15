@@ -2927,6 +2927,20 @@ fn is_option_can_save(
 
 #[inline]
 pub fn is_incoming_only() -> bool {
+    // Perfil Cliente (ADR 0005). Cuando el feature `perfil_tecnico` no esta activo, este binario
+    // es el del cliente, que solo recibe soporte, y lo es **en tiempo de compilacion**: no se
+    // consulta ninguna configuracion, asi que un archivo heredado no puede cambiarlo (B16).
+    //
+    // Se engancha aqui a proposito, y no en una comprobacion nueva, porque upstream ya aplica este
+    // modo donde de verdad importa: `Client::_start` (src/client.rs) aborta antes de abrir ningun
+    // socket, y el inicio de sesion lo rechaza con un mensaje al usuario. Toda la interfaz de
+    // «solo entrante» tambien cuelga de esta funcion. Es decir, la restriccion queda aplicada en
+    // las rutas funcionales, que es lo que exige el runbook, y no ocultando botones.
+    #[cfg(not(feature = "perfil_tecnico"))]
+    {
+        return true;
+    }
+    #[cfg(feature = "perfil_tecnico")]
     HARD_SETTINGS
         .read()
         .unwrap()
