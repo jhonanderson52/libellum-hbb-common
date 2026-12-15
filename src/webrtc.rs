@@ -157,16 +157,22 @@ const FRAG_END: u8 = 0;
 /// unauthenticated peer can make a receiver hold. Kept at parity with TCP on purpose: one session
 /// moves between both paths, so a transport-specific ceiling would kill it on the other one.
 const MAX_RECV_MESSAGE: usize = crate::bytes_codec::MAX_FRAME_LENGTH;
-// Four networks, not four names: webrtc-ice queries each URL from its own socket, so entries
-// sharing a host buy no redundancy - the two this list used to carry failed together, in the same
-// millisecond, on a peer whose route to that one host was down. Two anycast, two unicast; the 443
-// entry is for networks that pass no other UDP port.
-static DEFAULT_ICE_SERVERS: [&str; 4] = [
-    "stun:stun.cloudflare.com:3478",
-    "stun:stun.l.google.com:19302",
-    "stun:stun.antisip.com:3478",
-    "stun:stun.nextcloud.com:443",
-];
+// Libellum Remote: STUN propio (B13). Upstream traia cuatro servidores publicos -Cloudflare,
+// Google, antisip y Nextcloud-, y cada cliente les revelaba su IP en cada intento de sesion. Esta
+// constante es el unico punto que hay que cambiar para cerrar las dos vias, porque
+// `default_stun_servers` deriva de ella y es la que usa la sonda de IPv6 del arranque
+// (`src/common.rs`), mientras que `parse_ice_servers` la antepone cuando la configuracion no trae
+// ningun STUN propio.
+//
+// Se acepta a sabiendas la contrapartida que documentaba el comentario de upstream, y que se
+// conserva aqui porque sigue siendo cierta: webrtc-ice consulta cada URL desde su propio socket, de
+// modo que varias entradas en el mismo host no dan redundancia; ellos llevaban cuatro redes
+// distintas porque las dos que tuvieron antes, alojadas juntas, les fallaron a la vez. Con un solo
+// servidor, si el nuestro cae la travesia de NAT se degrada al rele propio: las sesiones siguen
+// funcionando, mas lentas y a nuestra costa de ancho de banda. Es el precio de no filtrar la IP de
+// los clientes a cuatro terceros, y es reversible devolviendo esta lista o sembrando la opcion
+// `ice-servers`.
+static DEFAULT_ICE_SERVERS: [&str; 1] = ["stun:remote.allcomputers.co:3478"];
 
 lazy_static::lazy_static! {
     static ref SESSIONS: Arc::<Mutex<HashMap<String, WebRTCStream>>> = Default::default();
