@@ -2988,6 +2988,22 @@ pub fn is_disable_account() -> bool {
 
 #[inline]
 pub fn is_disable_installation() -> bool {
+    // Perfil Cliente (ADR 0005). RUNBOOK.md §3 lo pide sin rodeos: «Sin instalacion, elevacion ni
+    // persistencia automatica». Sin esto, la pantalla del cliente invita a instalar a nivel de
+    // sistema con una tarjeta grande, que es justo lo contrario.
+    //
+    // Como con `is_incoming_only`, se engancha en la funcion que upstream ya consulta en las
+    // rutas funcionales —`--install`, `--silent-install` y `--update` se vuelven inertes en
+    // src/core_main.rs—, no solo donde se dibuja el boton.
+    //
+    // Contrapartida aceptada y que hay que documentar: sin instalar no hay servicio, asi que el
+    // cliente portable no puede atender las peticiones de UAC del equipo remoto. Es el precio de
+    // ser portable, y el runbook lo elige a sabiendas.
+    #[cfg(not(feature = "perfil_tecnico"))]
+    {
+        return true;
+    }
+    #[cfg(feature = "perfil_tecnico")]
     is_some_hard_opton("disable-installation")
 }
 
