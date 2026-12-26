@@ -12,6 +12,9 @@ webrtc = ["dep:webrtc"]
 # Perfil de distribucion (ADR 0005). Lo reenvia el crate raiz. Su ausencia da el perfil Cliente,
 # que solo recibe soporte; ver `is_incoming_only` en src/config.rs.
 perfil_tecnico = []
+# Cliente instalable (ADR 0011). Sigue siendo solo entrante; lo unico que anade es que el programa
+# pueda instalarse como servicio. Sin este feature ni `perfil_tecnico`, no se puede instalar.
+cliente_instalable = []
 
 [dependencies]
 # new flexi_logger failed on rustc 1.75

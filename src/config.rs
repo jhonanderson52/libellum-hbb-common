@@ -2999,11 +2999,14 @@ pub fn is_disable_installation() -> bool {
     // Contrapartida aceptada y que hay que documentar: sin instalar no hay servicio, asi que el
     // cliente portable no puede atender las peticiones de UAC del equipo remoto. Es el precio de
     // ser portable, y el runbook lo elige a sabiendas.
-    #[cfg(not(feature = "perfil_tecnico"))]
+    //
+    // La excepcion es `cliente_instalable` (ADR 0011): el mismo Cliente, solo entrante, para los
+    // equipos cuyo propietario ha autorizado por escrito el acceso permanente.
+    #[cfg(not(any(feature = "perfil_tecnico", feature = "cliente_instalable")))]
     {
         return true;
     }
-    #[cfg(feature = "perfil_tecnico")]
+    #[cfg(any(feature = "perfil_tecnico", feature = "cliente_instalable"))]
     is_some_hard_opton("disable-installation")
 }
 
@@ -3910,6 +3913,17 @@ mod tests {
             );
         }
         OVERWRITE_DISPLAY_SETTINGS.write().unwrap().remove(key);
+    }
+
+    /// ADR 0005 y 0011: que puede hacer cada perfil se decide al compilar. En particular, poder
+    /// instalarse no puede dar de paso la capacidad de iniciar sesiones.
+    #[test]
+    fn profile_capabilities_are_fixed_at_compile_time() {
+        assert_eq!(is_incoming_only(), !cfg!(feature = "perfil_tecnico"));
+        assert_eq!(
+            is_disable_installation(),
+            !cfg!(any(feature = "perfil_tecnico", feature = "cliente_instalable"))
+        );
     }
 
     #[test]
